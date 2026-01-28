@@ -622,9 +622,26 @@
                                     document.getElementById('resultSection').classList.add('show');
                                     // 使用video路由直接播放视频
                                     const videoUrl = data.download_url.replace('/download/', '/video/');
-                                    document.getElementById('resultVideo').src = videoUrl;
+                                    const resultVideo = document.getElementById('resultVideo');
+
+                                    // 清除可能存在的视频源
+                                    resultVideo.pause();
+                                    resultVideo.src = '';
+                                    resultVideo.load();
+
+                                    // 设置新的视频源并加载
+                                    resultVideo.src = videoUrl + '?t=' + new Date().getTime(); // 添加时间戳防止缓存
                                     document.getElementById('downloadBtn').href = data.download_url;
-                                    addLogEntry('视频处理完成，可下载观看', 'success');
+
+                                    // 监听视频加载事件
+                                    resultVideo.addEventListener('loadedmetadata', function() {
+                                        addLogEntry('视频加载完成，可播放', 'success');
+                                    });
+
+                                    resultVideo.addEventListener('error', function(e) {
+                                        addLogEntry('视频加载失败，请尝试下载观看', 'error');
+                                        console.error('视频加载错误:', e);
+                                    });
                                 }, 1000);
                             }
                         })

@@ -110,8 +110,19 @@ def create_video_from_frames(frames_dir, output_path, fps=30):
     first_frame = cv2.imread(os.path.join(frames_dir, frame_files[0]))
     height, width, _ = first_frame.shape
 
-    fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-    out = cv2.VideoWriter(output_path, fourcc, fps, (width, height))
+    # 尝试使用H.264编码（浏览器更好支持），如果失败则 fallback 到mp4v
+    try:
+        fourcc = cv2.VideoWriter_fourcc(*'avc1')  # H.264编码
+        out = cv2.VideoWriter(output_path, fourcc, fps, (width, height))
+        if not out.isOpened():
+            raise Exception("H.264编码不可用")
+    except:
+        log_message("H.264编码不可用，使用mp4v编码", level='warning')
+        fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+        out = cv2.VideoWriter(output_path, fourcc, fps, (width, height))
+
+    if not out.isOpened():
+        raise Exception("无法创建视频文件")
 
     total_frames = len(frame_files)
     log_message(f"开始合成视频: {total_frames} 帧")
@@ -286,7 +297,11 @@ def serve_video(filename):
     else:
         mimetype = 'application/octet-stream'
 
-    return send_file(file_path, mimetype=mimetype)
+    # 添加正确的响应头以支持浏览器播放视频
+    response = send_file(file_path, mimetype=mimetype)
+    response.headers['Accept-Ranges'] = 'bytes'
+    response.headers['Content-Disposition'] = 'inline; filename="{}"'.format(filename)
+    return response
 
 @app.route('/clear', methods=['POST'])
 def clear_files():
