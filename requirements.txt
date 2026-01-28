@@ -1,0 +1,17 @@
+# 视频人物换脸工具依赖库
+
+# Web框架
+flask==2.3.0
+flask-cors==4.0.0
+
+# 视频处理
+opencv-python==4.8.0.74
+numpy==1.24.3
+
+# AI换脸
+insightface==0.7.3
+onnxruntime==1.15.0
+
+# 其他
+pillow==10.0.0
+ Werkzeug==2.3.0
